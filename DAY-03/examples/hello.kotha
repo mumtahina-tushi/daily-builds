@@ -1,0 +1,7 @@
+# My first Kotha program
+let name = "Tushi"
+let day = 3
+
+print("Hello,", name + "!")
+print("This is day", day, "of the Daily Build Challenge.")
+print("Your name has", len(name), "letters.")

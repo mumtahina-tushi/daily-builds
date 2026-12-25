@@ -1,0 +1,26 @@
+# Two ways to find a Fibonacci number.
+
+# 1. Recursion: the function calls itself. Short, but slow for big n.
+fun fib(n) {
+    if n < 2 {
+        return n
+    }
+    return fib(n - 1) + fib(n - 2)
+}
+
+# 2. A loop: keeps only the last two numbers. Fast even for big n.
+fun fib_fast(n) {
+    let a = 0
+    let b = 1
+    let count = 0
+    while count < n {
+        let next = a + b
+        a = b
+        b = next
+        count = count + 1
+    }
+    return a
+}
+
+print("fib(10) =", fib(10))
+print("fib_fast(50) =", fib_fast(50))

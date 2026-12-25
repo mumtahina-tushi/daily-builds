@@ -1,0 +1,5 @@
+# Names can be written in Bangla.
+let শহর = "ঢাকা"
+let দিন = 3
+print("শহর:", শহর)
+print("আর দুই দিন পরে হবে দিন", দিন + 2)

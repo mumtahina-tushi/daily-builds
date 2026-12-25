@@ -1,0 +1,15 @@
+# A closure: a function that remembers the variables around it.
+fun make_counter() {
+    let count = 0
+    fun next() {
+        count = count + 1
+        return count
+    }
+    return next
+}
+
+let tick = make_counter()
+let other = make_counter()
+
+print(tick(), tick(), tick())
+print(other())      # a separate counter, with its own count
