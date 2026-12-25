@@ -1,21 +1,21 @@
-# Day 02: Tiny Web Server
+# Day 02: Pocket Database
 
-A small web server that shares a folder with your browser, written with raw **sockets** instead of a framework or Python's built-in `http.server`.
+A small key-value database that keeps your saved data even if the program is killed while writing.
 
-It shows what happens between typing an address and seeing a page.
+It is built from scratch around an **append-only log**, an idea that many real databases rely on.
 
 ## Features
 
-- Serves HTML, CSS, JavaScript, images and any other file
-- Handles many visitors at once, one thread each
-- Blocks path traversal (`/../secret.txt`) and links that lead outside the folder
-- Hides files and folders that start with a dot, such as `.env` and `.git`
-- Answers bad requests with the correct HTTP status code
-- Listens on `127.0.0.1` only, so other computers cannot connect
+- Saves, reads, deletes and lists text values
+- Recovers by itself after a crash in the middle of a write
+- Detects damaged data with a checksum on every record
+- Finds values quickly with an index kept in memory
+- Removes old data with `compact`
+- Makes other programs wait their turn, so records never mix
 
 ## Tech stack
 
-Python 3.9+ (standard library only) and `unittest`. The demo page uses HTML, CSS and JavaScript.
+Python 3.9+ (standard library only) and `unittest`. It runs on macOS and Linux. Windows is not supported, because the file lock uses `fcntl`.
 
 ## Installation
 
@@ -28,42 +28,50 @@ There are no packages to install.
 
 ## Usage
 
-Share the demo page, then open <http://127.0.0.1:8000>:
-
 ```bash
-python3 tiny_server.py
+python3 pocket_db.py set city Dhaka
+python3 pocket_db.py set city Sylhet
+python3 pocket_db.py get city
+python3 pocket_db.py list
+python3 pocket_db.py delete city
+python3 pocket_db.py stats
+python3 pocket_db.py compact
 ```
 
-Share another folder or use another port:
+Data is stored in `pocket.db`. To use another file, put `--db` before the command:
 
 ```bash
-python3 tiny_server.py path/to/website --port 9000
+python3 pocket_db.py --db notes.db set todo "Revise sockets"
 ```
 
-Press `Ctrl+C` to stop. The terminal shows each request:
+You can also use it in your own Python code:
+
+```python
+from pocket_db import PocketDB
+
+with PocketDB("notes.db") as db:
+    db.set("city", "Dhaka")
+    print(db.get("city"))
+```
+
+| Exit code | Meaning |
+| --- | --- |
+| 0 | Success |
+| 1 | Key not found |
+| 2 | The database could not be used |
+
+### See it survive a crash
+
+```bash
+python3 crash_demo.py
+```
+
+This kills a program five times while it is saving, then checks the file. Your numbers will differ, but nothing should be lost:
 
 ```text
-200  GET /
-200  GET /style.css
-200  GET /requests.js
-404  GET /missing.html
+Crash 1: 801 saved before the kill, 0 lost
+Crash 2: 1523 saved before the kill, 0 lost
 ```
-
-To see the raw conversation, run this in a second terminal:
-
-```bash
-curl -v http://127.0.0.1:8000/
-```
-
-| Status | Meaning |
-| --- | --- |
-| 200 | Here is the file |
-| 301 | The folder's address needs a final `/` |
-| 400 | The request is not valid HTTP |
-| 403 | The file exists but cannot be opened |
-| 404 | Not found, hidden or outside the folder |
-| 405 | Only `GET` and `HEAD` are supported |
-| 431 | The headers are too large |
 
 ## Tests
 
@@ -71,36 +79,42 @@ curl -v http://127.0.0.1:8000/
 python3 -m unittest -v
 ```
 
-The 18 tests start a real server on a free port and talk to it over sockets. They cover normal pages, errors, path traversal, hidden files, split requests and slow visitors.
+The 16 tests cover normal use, compaction, damaged files, locking and crashes. One test cuts the file at every possible byte and checks that the database recovers each time.
 
 ## How it works
 
-1. Listen on a port and accept a connection.
-2. Start a thread, so other visitors do not wait.
-3. Read until the blank line that ends the request headers.
-4. Take the method and path from the first line.
-5. Work out the real file and check that it is inside the shared folder.
-6. Send a status line, headers and the file, then close the connection.
+Open `pocket.db` in a text editor to see the log. Each line is a checksum followed by a record:
+
+```text
+2e7883fe ["set", "city", "Sylhet"]
+```
+
+1. **Writing** adds a line to the end, then calls `fsync` before reporting success.
+2. **Opening** reads the log once and builds an index of where each key's newest record is.
+3. **Reading** jumps straight to that position.
+4. **Deleting** adds a `delete` record, because old lines are never changed.
+5. **Recovering** removes an unfinished last line. A damaged complete line stops the program instead, so that good data is not lost by guessing.
+6. **Compacting** writes current values to a new file, then swaps it in with one step.
 
 ## Limitations
 
-- It is for learning and local previews, not for the public internet.
-- There is no HTTPS, caching or limit on the number of threads.
-- Every request uses a new connection. Real servers reuse them.
-- The timeout restarts whenever data arrives, so a visitor sending one byte at a time can keep a thread busy.
+- The tests kill the program, but they cannot cut the power. On macOS, `fsync` may leave data in the drive's own cache.
+- All keys must fit in memory, and opening the database reads the whole file.
+- Values are stored as plain text, so do not save passwords in it.
+- Compaction must be started by hand.
 
 ## Learning outcomes
 
-- Opening, reading and closing TCP sockets
-- Understanding the text format of HTTP requests and replies
-- Handling several connections with threads
-- Preventing path traversal by checking where a path really leads
-- Testing a network program with real connections
+- Designing a file format that survives interruptions
+- Understanding the difference between writing data and saving it
+- Using checksums, file locks and atomic file replacement
+- Building an index for fast lookups
+- Testing failures on purpose
 
 ## Future improvements
 
-- Reuse connections with `keep-alive`
-- Use a thread pool to limit how many threads run at once
-- Let the browser cache files that have not changed
+- Save a group of changes together as one transaction
+- Compact automatically when most of the file is old data
+- Search for all keys that start with some text
 
 Built with Claude as a coding mentor.

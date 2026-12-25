@@ -3,3 +3,6 @@ __pycache__/
 .env.*
 !.env.example
 .DS_Store
+*.db
+*.db.lock
+*.db.tmp
