@@ -1,0 +1,6 @@
+A normal text file spends eight bits on every letter, even though some letters
+appear all the time and others almost never. Huffman coding fixes that. It counts
+the letters first, then gives short codes to the common ones and long codes to the
+rare ones. The text comes back exactly as it was, because no code is the start of
+another code. The price is a small table at the front of the file, so a very short
+message may not get smaller at all.

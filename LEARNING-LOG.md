@@ -63,3 +63,26 @@
 3. In `counter.kotha`, why do `tick` and `other` count separately?
 4. Why does `false and missing()` give no error, even though `missing` does not exist?
 
+
+## Day 04: Squeeze (2026-12-28)
+
+**Project:** [A file compressor that uses Huffman coding](DAY-04/)
+
+**New topics:** Compression, Huffman coding, greedy algorithms, heaps, bit operations, binary file formats, entropy
+
+**Key ideas**
+
+- Common bytes get short codes and rare bytes get long ones, so the average byte needs fewer than 8 bits.
+- No code is the start of another code, so the reader knows where each one ends without separators.
+- Always joining the two smallest groups gives the best possible codes. A heap finds those two quickly.
+- Entropy is the limit when bytes are coded one by one. zlib beats it because it also looks for repeated phrases.
+- Compression has a cost. The header and code table can make a tiny file bigger, and random data cannot shrink at all.
+
+**Link to Days 01 to 03:** The checksum and the safe `os.replace` come from Day 02. Day 03 built a syntax tree from the top down, while today's tree is built from the bottom up.
+
+**Questions to review**
+
+1. Why would `a = 0`, `b = 01`, `n = 1` be a broken set of codes?
+2. Why does the file store the original size, when the packed data is already there?
+3. Why does `abcdefgh` repeated 2,500 times still need 3 bits per letter here, while zlib needs almost nothing?
+4. Would compressing a `.sqz` file again make it smaller? Why?
