@@ -86,3 +86,26 @@
 2. Why does the file store the original size, when the packed data is already there?
 3. Why does `abcdefgh` repeated 2,500 times still need 3 bits per letter here, while zlib needs almost nothing?
 4. Would compressing a `.sqz` file again make it smaller? Why?
+
+## Day 05: Fluke (2026-12-31)
+
+**Project:** [A web page that shows whether an A/B test result is real or luck](DAY-05/)
+
+**New topics:** Probability, p-values, Monte Carlo simulation, A/B testing, seeded random numbers, HTML, CSS, JavaScript, SVG charts
+
+**Key ideas**
+
+- Two identical pages still give different results. Before trusting a gap, ask how often luck alone would make one that big.
+- Shuffling the labels answers that question without a formula. The share of shuffles with a gap as big as the real one is the p-value.
+- A p-value over 5% does not prove there is no difference. The test may have been too small to notice it.
+- Checking every day and stopping at the first good result raised false alarms from about 5% to 22% over 14 days. Choose the end date first.
+- Code that uses random numbers can still be tested. Fix the seed, and compare the results with an exact answer.
+
+**Link to Days 01 to 04:** The earlier tools always give the same output for the same input. Today the input itself is partly luck, so the answer is a probability. As on Day 04, small cases are checked by trying every possibility.
+
+**Questions to review**
+
+1. Why does pretending that A and B are identical allow us to shuffle the visitors?
+2. A test gives a p-value of 18%. Why is "the pages are equally good" the wrong conclusion?
+3. Why does checking every day raise the number of false alarms, when each single check has only a 5% risk?
+4. 50 and 65 sign-ups could be luck with 1,000 visitors each, but 500 and 650 with 10,000 are not. The rates are the same, so what changed?

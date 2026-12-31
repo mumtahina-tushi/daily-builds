@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fluke: is your A/B test result real, or luck?</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #e9f1ed; --surface: #ffffff; --ink: #10312a; --soft: #4c665e;
+    --line: #c9d8d1; --field: #7d958c;
+    --luck: #a9bdb4; --real: #e0551b; --calm: #0b8a63; --button: #10312a; --button-ink: #ffffff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #0c1d18; --surface: #132a23; --ink: #e6f1ec; --soft: #a3bab1;
+      --line: #2a463d; --field: #6d8a80;
+      --luck: #58756a; --real: #ea6a30; --calm: #1fa67c; --button: #e6f1ec; --button-ink: #10312a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 1.0625rem/1.55 "Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif;
+  }
+  main { max-width: 62rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: clamp(2rem, 5.5vw, 3.25rem); line-height: 1.08; letter-spacing: -.025em; font-weight: 700; margin: 0 0 .75rem; text-wrap: balance; }
+  h2 { font-size: 1.6rem; line-height: 1.2; letter-spacing: -.015em; margin: 0 0 .5rem; text-wrap: balance; }
+  p { margin: 0 0 1rem; max-width: 42rem; }
+  .intro { color: var(--soft); margin-bottom: 2rem; }
+  section { padding: 2.5rem 0 0; margin-top: 2.5rem; border-top: 1px solid var(--line); }
+  .table { background: var(--surface); padding: 1.5rem; border-radius: 4px; }
+  form { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: end; margin: 0 0 1.5rem; }
+  fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: .75rem; }
+  legend { font-weight: 600; padding: 0; margin-bottom: .35rem; }
+  label { display: block; font-size: .9rem; color: var(--soft); }
+  input, select {
+    display: block; width: 7.5rem; margin-top: .2rem; padding: .5rem .6rem; font: inherit;
+    font-variant-numeric: tabular-nums; color: var(--ink); background: var(--surface);
+    border: 1px solid var(--field); border-radius: 4px;
+  }
+  button {
+    font: inherit; font-weight: 600; padding: .55rem 1.2rem; border-radius: 4px; cursor: pointer;
+    color: var(--button-ink); background: var(--button); border: 1px solid var(--button);
+  }
+  button:hover { opacity: .88; }
+  :focus-visible { outline: 3px solid var(--calm); outline-offset: 2px; }
+  .verdict { font-size: 1.35rem; line-height: 1.3; font-weight: 600; margin-bottom: .35rem; }
+  .detail { color: var(--soft); }
+  .error { color: var(--ink); font-weight: 600; border-left: 4px solid var(--real); padding-left: .75rem; }
+  .key { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; font-size: .9rem; color: var(--soft); margin: 0 0 .5rem; padding: 0; list-style: none; }
+  .key li { display: flex; align-items: center; gap: .5rem; }
+  .key i { width: .9rem; height: .9rem; border-radius: 2px; }
+  .key i.stroke { height: 3px; width: 1.2rem; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  svg text { fill: var(--soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+  svg text.strong { fill: var(--ink); font-weight: 600; }
+  .tip {
+    position: absolute; top: 0; pointer-events: none; padding: .4rem .6rem; border-radius: 4px;
+    background: var(--ink); color: var(--surface); font-size: .85rem; line-height: 1.4; white-space: pre; z-index: 1;
+  }
+  [hidden] { display: none !important; }
+  details { margin-top: 1rem; font-size: .9rem; }
+  summary { cursor: pointer; color: var(--soft); }
+  .scroll { max-height: 18rem; overflow: auto; margin-top: .5rem; }
+  table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: .25rem 1.25rem .25rem 0; border-bottom: 1px solid var(--line); font-weight: 400; }
+  th { color: var(--soft); }
+  footer { margin-top: 3rem; color: var(--soft); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Is your A/B test result real, or a fluke?</h1>
+  <p class="intro">Enter how two versions of a page did. Fluke pretends they are identical, shuffles all the visitors into two new groups again and again, and shows how often luck alone makes a gap as big as yours.</p>
+
+  <div class="table">
+    <form id="test-form" novalidate>
+      <fieldset>
+        <legend>Page A</legend>
+        <label>Visitors <input id="nA" inputmode="numeric" value="1000"></label>
+        <label>Sign-ups <input id="a" inputmode="numeric" value="50"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Page B</legend>
+        <label>Visitors <input id="nB" inputmode="numeric" value="1000"></label>
+        <label>Sign-ups <input id="b" inputmode="numeric" value="65"></label>
+      </fieldset>
+      <button>Shuffle</button>
+    </form>
+    <div id="test-message" aria-live="polite"></div>
+    <div id="test-result">
+      <ul class="key">
+        <li><i style="background:var(--luck)"></i>Shuffles with a smaller gap than yours</li>
+        <li><i style="background:var(--real)"></i>Shuffles with a gap as big as yours, or bigger</li>
+      </ul>
+      <div class="chart" id="test-chart"></div>
+      <details><summary>Show as a table</summary><div class="scroll" id="test-table"></div></details>
+    </div>
+  </div>
+
+  <section>
+    <h2>Why you should not stop early</h2>
+    <p>Here both pages are identical, so every “winner” is a false alarm. One person checks the results every day and stops at the first good-looking one. The other decides the end date first, and checks once.</p>
+    <div class="table">
+      <form id="peek-form">
+        <label>Length of test
+          <select id="days"><option value="7">7 days</option><option value="14" selected>14 days</option><option value="30">30 days</option></select>
+        </label>
+        <button>Run 2,000 tests</button>
+      </form>
+      <p class="verdict" id="peek-verdict" aria-live="polite"></p>
+      <ul class="key">
+        <li><i class="stroke" style="background:var(--real)"></i>Checks every day, stops at the first “winner”</li>
+        <li><i class="stroke" style="background:var(--calm)"></i>Checks once, on that day</li>
+      </ul>
+      <div class="chart" id="peek-chart"></div>
+      <details><summary>Show as a table</summary><div class="scroll" id="peek-table"></div></details>
+      <p class="detail" style="margin:1rem 0 0">Simulated: both pages have a 5% sign-up rate and 500 visitors a day each.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>How many visitors do you need?</h2>
+    <p>Work this out before the test starts. Small improvements are hard to tell apart from luck, so they need far more people.</p>
+    <div class="table">
+      <form id="size-form" novalidate>
+        <label>Sign-up rate now (%) <input id="rate" inputmode="decimal" value="5"></label>
+        <label>Rate you hope for (%) <input id="new-rate" inputmode="decimal" value="6.5"></label>
+      </form>
+      <div id="size-message" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <footer>Everything runs in this page. Your numbers are not sent anywhere.</footer>
+</main>
+<script src="stats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
