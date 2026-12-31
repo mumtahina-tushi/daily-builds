@@ -1,0 +1,14 @@
+{
+  "title": "Full League",
+  "courts": 2,
+  "match_minutes": 60,
+  "rest_minutes": 0,
+  "max_per_day": 4,
+  "days": {
+    "Friday": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"],
+    "Saturday": ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]
+  },
+  "groups": {
+    "League": ["Falcons", "Tigers", "Dolphins", "Magpies", "Rockets", "Comets", "Meteors", "Planets"]
+  }
+}

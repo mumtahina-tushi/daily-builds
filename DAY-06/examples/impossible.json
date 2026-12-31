@@ -1,0 +1,19 @@
+{
+  "title": "Campus Cup, two matches a day",
+  "courts": 2,
+  "match_minutes": 45,
+  "rest_minutes": 30,
+  "max_per_day": 2,
+  "days": {
+    "Friday": ["10:00", "11:00", "12:00", "15:00", "16:00"],
+    "Saturday": ["10:00", "11:00", "12:00", "15:00", "16:00"]
+  },
+  "groups": {
+    "Group A": ["Falcons", "Tigers", "Dolphins", "Magpies"],
+    "Group B": ["Rockets", "Comets", "Meteors", "Planets"]
+  },
+  "unavailable": {
+    "Falcons": ["Friday"],
+    "Rockets": ["Saturday 10:00", "Saturday 11:00"]
+  }
+}

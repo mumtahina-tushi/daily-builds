@@ -109,3 +109,26 @@
 2. A test gives a p-value of 18%. Why is "the pages are equally good" the wrong conclusion?
 3. Why does checking every day raise the number of false alarms, when each single check has only a 5% risk?
 4. 50 and 65 sign-ups could be luck with 1,000 visitors each, but 500 and 650 with 10,000 are not. The rates are the same, so what changed?
+
+## Day 06: Fixture (2027-01-01)
+
+**Project:** [A tournament scheduler that finds a timetable that keeps every rule](DAY-06/)
+
+**New topics:** Constraint solving, search, backtracking, forward checking, heuristics, proving something impossible
+
+**Key ideas**
+
+- Describe a problem as choices and rules, and a general search can find the answer. The program is never told how to build the timetable.
+- Backtracking undoes the last choice when it gets stuck. One bad early choice rules out millions of timetables at once.
+- Looking ahead and placing the hardest match first cut the work from 744,982 placements to 245 on a tight league.
+- A heuristic is a good guess, not a guarantee. On another league, hardest first was about ten times slower.
+- A finished search proves that no answer exists. A search that ran out of time proves nothing, so the program must not mix up the two.
+
+**Link to Days 01 to 05:** Day 04's greedy choice was always the best one, so it never had to go back. Here a choice that looks good can fail later, so the program must be able to undo it. As on Days 04 and 05, small cases are checked by trying every possibility.
+
+**Questions to review**
+
+1. Why does placing the hardest match first usually save work?
+2. The search stops after 20,000 placements without an answer. Why is "no timetable exists" the wrong conclusion?
+3. Why does the search choose only times and leave the court numbers until the end?
+4. Why does `broken_rules` avoid using the solver's own code?
