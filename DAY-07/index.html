@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkling: a neural network that reads your handwriting</title>
+<style>
+  :root {
+    color-scheme: light;
+    --page: #f3f5fa; --paper: #ffffff; --ink: #1b2450; --soft: #565f84;
+    --rule: #cfd8ec; --field: #7c86ad; --bar: #aab4d6; --mark: #ffd84d; --on-mark: #1b2450;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --page: #11152a; --paper: #1a2040; --ink: #e8ecfb; --soft: #a5aed0;
+      --rule: #333c66; --field: #7681ac; --bar: #55608f; --mark: #ffd84d; --on-mark: #1b2450;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 1.0625rem/1.55 "Avenir Next", Avenir, "Segoe UI", "Noto Sans", sans-serif; }
+  main { max-width: 64rem; margin: 0 auto; padding: 2.5rem 1.25rem 4rem; }
+  h1 { font-size: clamp(2rem, 5.5vw, 3rem); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 .75rem; text-wrap: balance; }
+  h2 { font-size: 1.05rem; margin: 0 0 .6rem; }
+  p { margin: 0 0 1rem; max-width: 42rem; }
+  .soft { color: var(--soft); }
+  .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin: 2rem 0 1rem; align-items: start; }
+  @media (max-width: 46rem) { .steps { grid-template-columns: minmax(0, 20rem); justify-content: center; } }
+  canvas { display: block; width: 100%; aspect-ratio: 1; background: var(--paper); border: 1px solid var(--field); border-radius: 4px; }
+  #pad { touch-action: none; cursor: crosshair; }
+  #answer { font-size: 1.35rem; font-weight: 600; line-height: 1.3; min-height: 3.6em; margin: 0 0 .5rem; }
+  #answer b { background: var(--mark); color: var(--on-mark); padding: 0 .35em; border-radius: 3px; }
+  #bars { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+  #bars li { display: grid; grid-template-columns: 1rem 1fr 3.2rem; gap: .6rem; align-items: center; line-height: 1.5; }
+  #bars .track { height: .8rem; border-left: 1px solid var(--field); }
+  #bars .fill { display: block; height: 100%; width: 0; background: var(--bar); border-radius: 0 3px 3px 0; transition: width .15s; }
+  #bars .best { font-weight: 700; }
+  #bars .best .fill { background: var(--mark); outline: 1px solid var(--field); }
+  #bars .share { text-align: right; }
+  @media (prefers-reduced-motion: reduce) { #bars .fill { transition: none; } }
+  .buttons { display: flex; flex-wrap: wrap; gap: .75rem; margin: 1rem 0 0; }
+  button { font: inherit; font-weight: 600; padding: .5rem 1.1rem; border-radius: 4px; cursor: pointer; color: var(--ink); background: var(--paper); border: 1px solid var(--field); }
+  button:hover { border-color: var(--ink); }
+  :focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+  section { margin-top: 2rem; border-top: 1px solid var(--rule); padding-top: 2rem; }
+  section h2 { font-size: 1.5rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Draw a digit, and a small neural network will read it.</h1>
+  <p class="soft">Nobody told the network what a 7 looks like. It worked that out by guessing 1,400 handwritten digits, over and over, and correcting itself after each one.</p>
+
+  <div class="steps">
+    <div>
+      <h2>1. You draw</h2>
+      <canvas id="pad" width="560" height="560" role="img" aria-label="Drawing area. Draw one digit with a mouse, finger or pen."></canvas>
+      <div class="buttons"><button id="clear">Clear</button></div>
+    </div>
+    <div>
+      <h2>2. It sees 64 numbers</h2>
+      <canvas id="seen" width="560" height="560" role="img" aria-label="The drawing shrunk to 8 by 8 squares"></canvas>
+      <div class="buttons">
+        <button id="exam">Show an exam picture</button>
+        <button id="mistake">Show one it gets wrong</button>
+      </div>
+    </div>
+    <div>
+      <h2>3. It guesses</h2>
+      <p id="answer" aria-live="polite"></p>
+      <ol id="bars"></ol>
+    </div>
+  </div>
+  <section>
+    <h2>Try to fool it</h2>
+    <p>Draw a heart, or your initial. It will still name a digit, sometimes with great confidence. It has only ever seen digits, so “that is not a digit” is not an answer it can give.</p>
+    <p>An open-topped 4 often fools it too. It usually reads that shape as a 9. A network is only as good as the examples it learned from.</p>
+  </section>
+  <p class="soft">Everything runs in this page. Your drawings are not sent anywhere.</p>
+</main>
+<script src="model.js"></script>
+<script src="reader.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

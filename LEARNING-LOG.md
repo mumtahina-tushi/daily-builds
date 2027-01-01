@@ -132,3 +132,26 @@
 2. The search stops after 20,000 placements without an answer. Why is "no timetable exists" the wrong conclusion?
 3. Why does the search choose only times and leave the court numbers until the end?
 4. Why does `broken_rules` avoid using the solver's own code?
+
+## Day 07: Inkling (2027-01-02)
+
+**Project:** [A neural network that learns to read handwritten digits](DAY-07/)
+
+**New topics:** Machine learning, neural networks, loss, backpropagation, gradient descent, overfitting, data augmentation, data leakage
+
+**Key ideas**
+
+- Nobody writes the rules. The network guesses, measures its mistake, and moves every weight a tiny step in the direction that makes the mistake smaller.
+- Backpropagation finds how much each weight is to blame. Nudging a weight and measuring the loss again checks that the formula is right.
+- A perfect practice score proves nothing. The network memorised 200 pictures with mixed-up answers, then scored 9.3% on new ones.
+- The exam must be truly new. Mixing each writer's digits into both sides raised the score from 91.9% to 97.2% without making the network any better.
+- Doing well in the exam is not the same as working in real use. The page misread a simple 1 until its drawings looked like the practice pictures.
+
+**Link to Days 01 to 06:** On Day 06 the program searched through choices and could prove its answer. Here it slides downhill towards good weights, and its answer is only a strong guess. As on Day 05, a good result can fool you if the test is not fair.
+
+**Questions to review**
+
+1. What would happen if every weight started at 0 instead of at a random number?
+2. Why does the network score 100% on mixed-up answers, but about 10% in the exam?
+3. Why is 95.0% a more honest result here than 97.2%?
+4. Why does the network give an answer for a drawing of a heart?
